@@ -170,7 +170,7 @@ jobs:
         shell: pwsh
         run: |
           choco install ccache --x86 #aarch64 as defined in ccache package
-          choco install ptime wget
+          choco install ptime
       - name: Checkout vcpkg for FFmpeg 7.1.2 (MSVC)
         if: ${{ matrix.target == 'msvc' }}
         shell: pwsh
@@ -207,8 +207,11 @@ jobs:
         shell: pwsh
         run: |
           $version = "1.4.341.1"
-          wget "https://sdk.lunarg.com/sdk/download/$version/warm/vulkansdk-windows-ARM64-$version.exe" -O c:\a\_temp\vulkan.exe
-          c:\a\_temp\vulkan.exe --root c:\VulkanSDK --accept-licenses --default-answer --confirm-command install
+          $installer = "$env:RUNNER_TEMP\vulkan.exe"
+          curl.exe -fSL "https://sdk.lunarg.com/sdk/download/$version/warm/vulkansdk-windows-ARM64-$version.exe" -o $installer
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Vulkan SDK" }
+          & $installer --root C:\VulkanSDK --accept-licenses --default-answer --confirm-command install
+          if ($LASTEXITCODE -ne 0) { throw "Vulkan SDK installer failed with exit code $LASTEXITCODE" }
       - name: Prefetch QT6 ARM64 (MSVC)
         if: ${{ matrix.target == 'msvc' }}
         shell: pwsh
@@ -218,8 +221,10 @@ jobs:
           $version = (Select-String -Path ".\CMakeLists.txt" -Pattern 'download_qt\(([\d\.]+)\)').Matches.Groups[1].Value
           mkdir build\externals\qt
           cd .\build\externals\qt
-          wget https://github.com/miurahr/aqtinstall/releases/download/v3.3.0/aqt.exe -O aqt.exe
+          curl.exe -fSL "https://github.com/miurahr/aqtinstall/releases/download/v3.3.0/aqt.exe" -o aqt.exe
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download aqt.exe" }
           .\aqt.exe install-qt windows_arm64 desktop $version win64_msvc2022_arm64 --modules qtmultimedia --base https://download.qt.io
+          if ($LASTEXITCODE -ne 0) { throw "aqt.exe failed with exit code $LASTEXITCODE" }
       - name: Build (MSVC)
         if: ${{ matrix.target == 'msvc' }}
         working-directory: ./${{ steps.reference-name.outputs.name }}
