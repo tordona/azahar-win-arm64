@@ -90,15 +90,15 @@ jobs:
       uses: insightsengineering/release-existence-action@v1.0.0
       with:
         release-tag: "${{ inputs.github_tag }}"
-    - name: 'Upload to Existing Package Release'
-      if: steps.check-build-release.outputs.release-exists == 'true'
-      working-directory: ./releases
-      run: |
-        gh release upload "${{ inputs.github_tag }}" \
-          *.7z \
-          *.exe \
-          *.sha256 \
-          --clobber \
+    # - name: 'Upload to Existing Package Release'
+    #   if: steps.check-build-release.outputs.release-exists == 'true'
+    #   working-directory: ./releases
+    #   run: |
+    #     gh release upload "${{ inputs.github_tag }}" \
+    #       *.7z \
+    #       *.exe \
+    #       *.sha256 \
+    #       --clobber \
     - name: 'Create New Package Release'
       if: steps.check-build-release.outputs.release-exists == 'false'
       working-directory: ./releases

@@ -184,9 +184,6 @@ jobs:
         with:
           path: C:\vcpkg-cache
           key: vcpkg-arm64-${{ env.ImageVersion }}-${{ hashFiles('vcpkg/overlay-ports/**') }}
-          restore-keys: |
-            vcpkg-arm64-${{ env.ImageVersion }}-
-            vcpkg-arm64-
       - name: Install FFmpeg (MSVC)
         if: ${{ matrix.target == 'msvc' }}
         shell: pwsh
