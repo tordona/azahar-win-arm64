@@ -165,12 +165,6 @@ jobs:
         uses: TheMrMilchmann/setup-msvc-dev@v4
         with:
           arch: arm64
-      - name: Install Extra Tools (MSVC)
-        if: ${{ matrix.target == 'msvc' }}
-        shell: pwsh
-        run: |
-          choco install ccache --x86 #aarch64 as defined in ccache package
-          choco install ptime
       - name: Checkout vcpkg for FFmpeg 7.1.2 (MSVC)
         if: ${{ matrix.target == 'msvc' }}
         shell: pwsh
@@ -239,6 +233,9 @@ jobs:
             -DENABLE_NATIVE_OPTIMIZATION=ON
             -DENABLE_QT_UPDATE_CHECKER=OFF
           )
+          sed -i 's/-DCMAKE_C_COMPILER_LAUNCHER=ccache//g' "$BUILD_SCRIPT"
+          sed -i 's/-DCMAKE_CXX_COMPILER_LAUNCHER=ccache//g' "$BUILD_SCRIPT"
+          sed -i 's/ccache -s -v/# ccache -s -v/' "$BUILD_SCRIPT"
           sed -i 's/-DVCPKG_TARGET_TRIPLET=x64-windows-release/-DVCPKG_TARGET_TRIPLET=arm64-windows/g' "$BUILD_SCRIPT"
           sed -i 's/mkdir build/mkdir build -p/' "$BUILD_SCRIPT"
           sed -i 's/strip/# strip/' "$BUILD_SCRIPT"
